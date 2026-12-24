@@ -10,64 +10,29 @@ let enableMusic = false;
 document.addEventListener('DOMContentLoaded', function() {
     initializeCountdown();
     initializeCarousel();
-    syncWelcomeCover();
-    initializeModal();
+    initializeSobre();
     loadYouTubeAPI(); // Se precarga desde el inicio (no en el click) para que
                        // playVideo() pueda ejecutarse de forma síncrona dentro
                        // del gesto del usuario. Esto es lo que exige iOS Safari.
 });
 
-// Sincroniza la imagen de portada entre el hero y el modal de bienvenida
-function syncWelcomeCover() {
-    try {
-        const welcomeImage = document.querySelector('.welcome-hero-bg');
-        if (!welcomeImage) return;
-
-        const heroImg = document.querySelector('.hero-bg');
-        if (heroImg && heroImg.getAttribute('src')) {
-            welcomeImage.src = heroImg.getAttribute('src');
-            return;
-        }
-
-        const heroSection = document.querySelector('.hero-section');
-        if (!heroSection) return;
-        const bg = getComputedStyle(heroSection).backgroundImage || '';
-        // Toma la primera url() de la lista de backgrounds
-        const match = bg.match(/url\(["']?([^"')]+)["']?\)/);
-        if (match && match[1]) {
-            welcomeImage.src = match[1];
-        }
-    } catch (_) {
-        // Silencioso: si falla, mantenemos la imagen por defecto
-    }
-}
-
-// Modal de bienvenida
-function initializeModal() {
-    const enterWithMusic = document.getElementById('enterWithMusic');
-    const enterWithoutMusic = document.getElementById('enterWithoutMusic');
-    const modal = document.getElementById('welcomeModal');
-
-    enterWithMusic.addEventListener('click', function() {
+// Entrada con el sobre (sobre-intro.js): el toque que abre el sobre también
+// arranca la música, dentro del mismo gesto, que es lo que exige iPhone.
+// El video va en silencio (data-mudo) para que no compita con la música de YouTube.
+function initializeSobre() {
+    const intro = document.getElementById('sobreIntro');
+    if (!intro) return;
+    intro.addEventListener('sobre:toque', () => {
         enableMusic = true;
-        modal.style.display = 'none';
-        document.getElementById('musicPlayer').style.display = 'block';
-
-        // El player ya existe (se precargó en DOMContentLoaded), así que
-        // playVideo() se llama de inmediato, dentro del mismo tick del click.
-        // Eso es lo que iOS necesita para no bloquear el audio.
         if (playerReady && player) {
             player.playVideo();
             isPlaying = true;
             updateMusicIcon();
         }
-        // Si el player todavía no está listo (conexión lenta), onPlayerReady
-        // se encarga de reproducir apenas termine de inicializar.
+        // Si el player aún no está listo (conexión lenta), onPlayerReady reproduce al terminar.
     });
-
-    enterWithoutMusic.addEventListener('click', function() {
-        enableMusic = false;
-        modal.style.display = 'none';
+    intro.addEventListener('sobre:portada', () => {
+        setTimeout(() => { document.getElementById('musicPlayer').style.display = 'block'; }, 2400);
     });
 }
 
