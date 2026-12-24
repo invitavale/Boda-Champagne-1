@@ -1141,3 +1141,22 @@ body {
     .section-title { font-size: 2.6rem; }
     .event-title { font-size: 2.5rem; }
 }
+
+/* Nombre del invitado y confirmación (panel de Invitavale) */
+#iv-confirmar { width: 100%; box-sizing: border-box; }
+#iv-confirmar { --iv-acento: #8E6A25; --iv-sobre: #fff; --iv-suave: #6b5a3c; --iv-borde: rgba(201, 164, 62, 0.6); --iv-fondo: #fffdf9; --iv-titulo: 'Playfair Display', serif; max-width: 460px; margin: 0 auto; }
+#iv-confirmar .iv-h { color: hsl(var(--brown-dark)); }
+
+/* Sección con el nombre del invitado, entre el conteo y la ceremonia */
+.invitado-section { padding: 2.4rem 1.25rem; background: hsl(var(--warm-white)); text-align: center; }
+.invitado-section[hidden] { display: none; }
+.invitado-section:not([hidden]) + .events-section { background: hsl(var(--cream)); }
+.pase { max-width: 48rem; margin: 0 auto; color: hsl(var(--foreground) / 0.78); }
+.pase p { margin: 0; text-wrap: balance; }
+.pase .pase-num { font-family: 'Playfair Display', serif; font-weight: 600; font-size: 2.6rem; line-height: 1; color: hsl(var(--brown)); font-variant-numeric: lining-nums; }
+.pase .pase-previo { margin-top: 0.35rem; font-family: 'Playfair Display', serif; font-size: 0.95rem; color: hsl(var(--brown-dark)); }
+.pase .section-title { width: fit-content; max-width: 100%; margin: 0.2rem auto 0.2rem; padding: 0.1em 0.12em 0.18em; font-size: clamp(1.85rem, 8.2vw, 2.7rem); background-image: linear-gradient(120deg, #7d5a1b 0%, #B88F2E 45%, #8A6420 100%); line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+.pase.nombre-largo .section-title { font-size: clamp(1.7rem, 7.4vw, 2.4rem); }
+.pase .pase-cierre { margin-top: 0.7rem; font-size: 0.875rem; }
+/* En celulares pequeños los segundos se bajaban a otra línea */
+@media (max-width: 380px) { .countdown-container { gap: 0.6rem !important; flex-wrap: nowrap !important; } }
