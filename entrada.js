@@ -26,8 +26,22 @@ const portada=async(por)=>{
  for(const e of por.querySelectorAll('.dat')){const r=e.getBoundingClientRect(),s=getComputedStyle(e);g.fillStyle=s.borderTopColor;for(const t of[r.top,r.bottom-1])g.fillRect((r.left-o.left)*k,(t-o.top)*k,r.width*k,Math.max(2,k))}
  return c};
 
+// respaldo para equipos sin WebGL2: la misma escena quieta, impresa con canvas normal
+const sin3d=async({lienzo,por})=>{
+ const [cfg,foto,pag]=await Promise.all([fetch('malla.json').then(r=>r.json()),carga('quieta.jpg'),portada(por)]);
+ const M=new Int16Array(Uint8Array.from(atob(cfg.b64),c=>c.charCodeAt(0)).buffer),nu=cfg.u.length,j=15,W=900,H=2000;
+ const pt=i=>[(M[i*3]/8000+1)/2*W,(1-M[i*3+1]/8000)/2*H],A=pt(0),B=pt(nu-1),C=pt(j*nu),bx=B[0]-A[0],by=B[1]-A[1],cx=(C[0]-A[0])/cfg.v[j],cy=(C[1]-A[1])/cfg.v[j];
+ const hoja=document.createElement('canvas');hoja.width=W;hoja.height=H;const h=hoja.getContext('2d',{willReadFrequently:true});h.fillStyle='#fff';h.fillRect(0,0,W,H);h.imageSmoothingQuality='high';h.setTransform(bx/pag.width,by/pag.width,cx/pag.height,cy/pag.height,A[0],A[1]);h.drawImage(pag,0,0);h.setTransform(1,0,0,1,0,0);
+ const t=h.getImageData(0,0,W,H),q=t.data,capa=n=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(foto,n*foto.naturalWidth/3,0,foto.naturalWidth/3,foto.naturalHeight,0,0,W,H);return g.getImageData(0,0,W,H).data},base=capa(0),mp=capa(1),mm=capa(2);
+ const tono=n=>{const c=document.createElement('canvas').getContext('2d');c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue(n).trim();const v=parseInt(c.fillStyle.slice(1),16);return[v>>16,v>>8&255,v&255].map(x=>x/255)},G=tono('--v'),P=tono('--p');
+ for(let i=0;i<q.length;i+=4){const p=ss(.12,.88,mp[i]/255),m=ss(.12,.88,mm[i]/255),r=1-Math.min(1,p+m);for(let k=0;k<3;k++){const c=base[i+k]/255;q[i+k]=255*(c*r+Math.min(1,c*1.1)*P[k]*(q[i+k]/255*.925+.075)*p+c*(G[k]*.8+.2)*1.85*m*(1-p))}}
+ h.putImageData(t,0,0);const g=lienzo.getContext('2d');
+ const pinta=()=>{const d=Math.min(devicePixelRatio||1,2),w=lienzo.width=Math.round(lienzo.clientWidth*d),a=lienzo.height=Math.round(lienzo.clientHeight*d),e=Math.max(w/W,a/H);g.imageSmoothingQuality='high';g.drawImage(hoja,(w-W*e)/2,(a-H*e)/2,W*e,H*e)};
+ pinta();addEventListener('resize',pinta);
+ return{pinta,abre:async()=>{removeEventListener('resize',pinta);await lienzo.animate([{transform:'none'},{transform:'scale(1.35)'}],{duration:700,easing:'ease-in',fill:'forwards'}).finished}}};
+
 const crea=async({lienzo,por})=>{
- const gl=lienzo.getContext('webgl2',{alpha:false,antialias:false});if(!gl)throw Error('sin webgl2');
+ const gl=lienzo.getContext('webgl2',{alpha:false,antialias:false});if(!gl)return sin3d({lienzo,por});
  const [cfg,foto,pag]=await Promise.all([fetch('malla.json').then(r=>r.json()),carga('quieta.jpg'),portada(por)]);
  const M=new Int16Array(Uint8Array.from(atob(cfg.b64),c=>c.charCodeAt(0)).buffer),nu=cfg.u.length,nv=cfg.v.length,N=nu*nv,paso=N*3;
  const video=document.createElement('video');video.muted=true;video.playsInline=true;video.setAttribute('playsinline','');video.preload='auto';
